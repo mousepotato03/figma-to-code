@@ -2,6 +2,8 @@
 
 기존 Figma MCP 도구를 개선한 Claude Code 하네스
 
+![Figma-to-code 시스템 아키텍처](docs/images/architecture.webp)
+
 
 | 문제                       | 원인                                                                                                               |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
@@ -49,21 +51,7 @@
 
 
 
-## 동작 방식
-
-```mermaid
-flowchart TD
-    A["Figma 페이지 URL"] --> B["1. ensure_base_css.py<br/>reset.css 준비"]
-    B --> C["2. figma-page-analyzer × 페이지 수<br/>get_metadata + get_screenshot → 체크리스트 JSON"]
-    C --> D["merge_common_components.py → common-component-merger<br/>공통 컴포넌트 중복 정리"]
-    D --> E["3-1. figma-implementer × 공통 컴포넌트<br/>navbar, footer ..."]
-    E --> F["3-3. figma-implementer × 섹션<br/>섹션 1개 = 에이전트 1개"]
-    F --> G["wait_files.py<br/>.done / .failed 마커 폴링"]
-    G --> H["merge_section_css.py + section-merger<br/>페이지 단위 CSS / PHP 병합"]
-    H --> I["4. fonts.json → css/fonts.css"]
-```
-
-### 핵심 설계
+## 핵심 설계
 
 - **섹션 단위 분해**: 페이지를 섹션으로 나누고, 섹션 하나에 `figma-implementer` 하나를 붙입니다. 호출 하나가 섹션 하나 크기로 줄어서 응답이 sparse 데이터로 잘리지 않고, 계층 노이즈와 컨텍스트 사용량도 함께 줄어듭니다.
 - **체크리스트가 설계도**: `figma-page-analyzer`가 페이지를 공통 컴포넌트(Navbar, Footer, Sidebar, Modal)와 일회성 섹션으로 분류하고, 각 노드의 `nodeId`, `position`, `size`를 JSON으로 남깁니다. 스키마: [`.claude/docs/checklist-schema.md`](.claude/docs/checklist-schema.md)
